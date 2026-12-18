@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOD Helper</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M10 9l14 7-14 7V9z' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="brand-btn" class="brand" title="Go to Library">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"></polygon>
+            </svg>
+          </span>
+          <span class="brand-name">VOD Helper</span>
+        </button>
+
+        <nav class="nav-tabs" aria-label="Primary views">
+          <button class="nav-tab active" data-view="library" id="nav-library">
+            <span>Library</span>
+            <span class="nav-pill" id="nav-video-count">0</span>
+          </button>
+          <button class="nav-tab" data-view="editor" id="nav-editor" disabled>
+            <span>Studio</span>
+            <span class="nav-sub" id="nav-editor-title">No video</span>
+          </button>
+          <button class="nav-tab" data-view="exports" id="nav-exports">
+            <span>Exports</span>
+            <span class="nav-pill hidden" id="nav-export-badge">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm" id="btn-scan" title="Rescan folders for new videos">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>Rescan</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-shortcuts" title="Keyboard shortcuts (?)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M7 16h10"></path>
+          </svg>
+          <span>Shortcuts</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="btn-settings" title="Folders & Settings">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-area">
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view active">
+        <aside class="sidebar">
+          <div class="sidebar-section">
+            <div class="sidebar-heading">Library</div>
+            <div class="sidebar-list" id="smart-filters"></div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="sidebar-heading-row">
+              <span class="sidebar-heading">Folders</span>
+              <button class="icon-btn" id="btn-sidebar-add-folder" title="Add video folder">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M12 5v14M5 12h14"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="sidebar-list" id="folder-filters"></div>
+          </div>
+
+          <div class="sidebar-section sidebar-tags-section">
+            <div class="sidebar-heading">Tags</div>
+            <div class="tag-cloud" id="tag-filters"></div>
+          </div>
+        </aside>
+
+        <div class="library-main">
+          <div class="library-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="text" id="library-search" placeholder="Search titles, filenames, tags, notes... ( / )" autocomplete="off" />
+              <button class="search-clear hidden" id="library-search-clear" title="Clear search">&times;</button>
+            </div>
+
+            <div class="toolbar-controls">
+              <span class="result-count" id="library-result-count"></span>
+              <select id="library-sort" class="select-input" title="Sort videos">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="title">Title A–Z</option>
+                <option value="duration">Longest first</option>
+                <option value="size">Largest first</option>
+                <option value="clips">Most clips</option>
+              </select>
+              <div class="segmented" role="group" aria-label="View layout">
+                <button class="seg-btn active" id="btn-layout-grid" title="Grid view">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                  </svg>
+                </button>
+                <button class="seg-btn" id="btn-layout-list" title="List view">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="library-breadcrumb hidden" id="library-breadcrumb"></div>
+          <div class="library-content" id="library-content"></div>
+        </div>
+      </section>
+
+      <!-- STUDIO / EDITOR VIEW -->
+      <section id="view-editor" class="view">
+        <div class="editor-header">
+          <div class="editor-header-left">
+            <button class="btn btn-ghost btn-sm" id="btn-back-library" title="Back to Library (Esc)">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              <span>Library</span>
+            </button>
+            <div class="nav-prev-next">
+              <button class="icon-btn" id="btn-prev-video" title="Previous video in list">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m15 18-6-6 6-6"></path>
+                </svg>
+              </button>
+              <button class="icon-btn" id="btn-next-video" title="Next video in list">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="m9 18 6-6-6-6"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="editor-title-wrap">
+              <input type="text" id="editor-title-input" class="editor-title-input" placeholder="Video title..." title="Click or press F2 to edit display title" />
+              <span class="editor-filename" id="editor-filename"></span>
+            </div>
+          </div>
+
+          <div class="editor-header-right">
+            <button class="btn btn-ghost btn-sm" id="btn-editor-rename-file" title="Rename actual file on disk">
+              Rename File
+            </button>
+            <button class="icon-btn" id="btn-editor-favorite" title="Favorite (Star)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btn-editor-reviewed" title="Mark video as reviewed">
+              Reviewed
+            </button>
+            <button class="icon-btn" id="btn-editor-reveal" title="Reveal in File Explorer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+            <button class="icon-btn danger" id="btn-editor-delete" title="Move video to Recycle Bin">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-body">
+          <!-- Left: Video + Controls + Timeline -->
+          <div class="editor-stage-col">
+            <div class="video-stage" id="video-stage">
+              <video id="video-player" preload="metadata" playsinline></video>
+              <div class="video-osd hidden" id="video-osd"></div>
+              <div class="video-fallback-banner hidden" id="video-fallback-banner">
+                <div class="fallback-text">
+                  <strong>Playback codec notice:</strong> Your browser couldn't decode this file natively.
+                </div>
+                <div class="fallback-actions">
+                  <button class="btn btn-primary btn-sm" id="btn-use-preview">Stream Compatible Preview</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-remux-mp4">Remux to MP4 (Lossless)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="transport-bar">
+              <div class="transport-group">
+                <button class="icon-btn" id="btn-skip-back" title="Back 5s (J)">-5s</button>
+                <button class="icon-btn" id="btn-frame-back" title="Previous frame (,)">&lsaquo;|</button>
+                <button class="btn-play" id="btn-play-pause" title="Play / Pause (Space)">
+                  <svg id="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                  <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                  </svg>
+                </button>
+                <button class="icon-btn" id="btn-frame-fwd" title="Next frame (.)">|&rsaquo;</button>
+                <button class="icon-btn" id="btn-skip-fwd" title="Forward 5s (L)">+5s</button>
+                <div class="timecode-display">
+                  <span id="tc-current">00:00.00</span>
+                  <span class="tc-sep">/</span>
+                  <span id="tc-duration">00:00.00</span>
+                </div>
+              </div>
+
+              <div class="transport-group clip-actions-bar">
+                <button class="btn btn-secondary btn-sm" id="btn-set-in" title="Set clip start here ( [ or I )">
+                  <span class="key-hint">[</span> Set In
+                </button>
+                <div class="selection-readout" id="selection-readout" title="Click to jump to In point">
+                  <span id="sel-in">00:00.0</span>
+                  <span class="sel-arrow">&rarr;</span>
+                  <span id="sel-out">00:00.0</span>
+                  <span class="sel-dur" id="sel-dur">(0.0s)</span>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-set-out" title="Set clip end here ( ] or O )">
+                  Set Out <span class="key-hint">]</span>
+                </button>
+                <button class="icon-btn" id="btn-loop-clip" title="Loop between In and Out (R)">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="17 1 21 5 17 9"></polyline>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <polyline points="7 23 3 19 7 15"></polyline>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                  </svg>
+                </button>
+                <button class="icon-btn" id="btn-add-marker-quick" title="Add bookmark marker at playhead (M)">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="transport-group">
+                <select id="playback-speed" class="select-input compact" title="Playback speed (- / =)">
+                  <option value="0.25">0.25x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.5">1.5x</option>
+                  <option value="2">2x</option>
+                  <option value="3">3x</option>
+                  <option value="4">4x</option>
+                </select>
+                <div class="volume-wrap">
+                  <button class="icon-btn" id="btn-mute" title="Mute / Unmute (V)">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                  </button>
+                  <input type="range" id="volume-slider" min="0" max="1" step="0.02" value="1" class="volume-slider" />
+                </div>
+                <button class="icon-btn" id="btn-screenshot" title="Save full-res PNG frame (S)">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                </button>
+                <button class="icon-btn" id="btn-fullscreen" title="Fullscreen (F)">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Zoomable Timeline -->
+            <div class="timeline-panel">
+              <div class="timeline-toolbar">
+                <div class="timeline-hint">
+                  Drag handles to trim &bull; Scroll wheel to zoom &bull; <kbd>[</kbd> / <kbd>]</kbd> set range
+                </div>
+                <div class="timeline-zoom-controls">
+                  <span class="waveform-status" id="waveform-status"></span>
+                  <button class="btn btn-ghost btn-xs" id="btn-zoom-clip" title="Zoom to current In/Out clip">Fit Clip</button>
+                  <button class="btn btn-ghost btn-xs" id="btn-zoom-fit" title="Zoom out to full video">Fit All</button>
+                  <input type="range" id="timeline-zoom" min="1" max="50" step="0.5" value="1" class="zoom-slider" title="Timeline zoom" />
+                  <span class="zoom-label" id="timeline-zoom-label">1x</span>
+                </div>
+              </div>
+
+              <div class="timeline-canvas-wrap" id="timeline-wrap">
+                <canvas id="timeline-canvas"></canvas>
+                <div class="timeline-tooltip hidden" id="timeline-tooltip">00:00.0</div>
+              </div>
+
+              <div class="timeline-scrollbar-wrap hidden" id="timeline-scroll-wrap">
+                <input type="range" id="timeline-scroll" min="0" max="1" step="0.0005" value="0" class="timeline-scroll-slider" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Inspector Sidebar -->
+          <aside class="inspector-col">
+            <div class="inspector-tabs">
+              <button class="inspector-tab active" data-tab="clips">
+                Clips <span class="tab-count" id="tab-clips-count">0</span>
+              </button>
+              <button class="inspector-tab" data-tab="info">
+                Details &amp; Notes
+              </button>
+              <button class="inspector-tab" data-tab="markers">
+                Markers <span class="tab-count" id="tab-markers-count">0</span>
+              </button>
+            </div>
+
+            <!-- TAB: CLIPS & EXPORT -->
+            <div class="inspector-pane active" id="pane-clips">
+              <div class="export-card">
+                <div class="export-card-header">
+                  <span class="card-title">Current Selection</span>
+                  <span class="badge-amber" id="card-selection-dur">0.0s</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="clip-name-input">Clip Name</label>
+                  <input type="text" id="clip-name-input" class="text-input" placeholder="e.g. Ace clutch on Mirage" />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="export-mode-select">Export Mode</label>
+                    <select id="export-mode-select" class="select-input full">
+                      <option value="accurate">Accurate MP4 (H.264)</option>
+                      <option value="fast">Fast Lossless Cut</option>
+                      <option value="discord10">Discord &le; 10 MB</option>
+                      <option value="discord25">Discord &le; 25 MB</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="export-audio-select">Audio Tracks</label>
+                    <select id="export-audio-select" class="select-input full">
+                      <option value="mix">Mix all tracks</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="export-card-actions">
+                  <button class="btn btn-secondary" id="btn-save-clip" title="Save range to Clip Queue (C)">
+                    + Queue Clip <span class="key-hint">C</span>
+                  </button>
+                  <button class="btn btn-primary" id="btn-export-now" title="Export selected range right now (E)">
+                    Export Now <span class="key-hint dark">E</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="queue-header">
+                <span class="section-label">Clip Queue</span>
+                <button class="btn btn-primary btn-xs hidden" id="btn-export-all-clips">Export All</button>
+              </div>
+              <div class="clip-list" id="clip-list"></div>
+            </div>
+
+            <!-- TAB: DETAILS, TAGS, NOTES -->
+            <div class="inspector-pane" id="pane-info">
+              <div class="info-section">
+                <div class="form-field">
+                  <label for="info-title">Display Title</label>
+                  <input type="text" id="info-title" class="text-input" />
+                </div>
+
+                <div class="form-field">
+                  <label>File on Disk</label>
+                  <div class="file-path-box">
+                    <span class="file-path-text" id="info-filepath"></span>
+                    <div class="file-path-actions">
+                      <button class="btn btn-secondary btn-xs" id="btn-info-rename-file">Rename File</button>
+                      <button class="btn btn-ghost btn-xs" id="btn-info-reveal">Explorer</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label>Tags</label>
+                  <div class="tag-editor" id="info-tags-list"></div>
+                  <div class="tag-add-row">
+                    <input type="text" id="info-tag-input" class="text-input" placeholder="Add tag and press Enter..." list="all-tags-datalist" />
+                    <datalist id="all-tags-datalist"></datalist>
+                    <button class="btn btn-secondary btn-sm" id="btn-add-tag">Add</button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="info-notes">Notes / Reminders</label>
+                  <textarea id="info-notes" class="textarea-input" rows="5" placeholder="Who was in this game, what happened, timestamps to remember..."></textarea>
+                </div>
+
+                <div class="media-meta-card" id="info-media-meta"></div>
+              </div>
+            </div>
+
+            <!-- TAB: MARKERS -->
+            <div class="inspector-pane" id="pane-markers">
+              <div class="marker-add-box">
+                <input type="text" id="marker-label-input" class="text-input" placeholder="Note at current timestamp..." />
+                <button class="btn btn-primary btn-sm" id="btn-add-marker">Add</button>
+              </div>
+              <div class="marker-list" id="marker-list"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- EXPORTS VIEW -->
+      <section id="view-exports" class="view">
+        <div class="exports-page">
+          <div class="exports-header">
+            <div>
+              <h2>Exports</h2>
+              <p class="muted" id="exports-dir-label"></p>
+            </div>
+            <div class="exports-header-actions">
+              <button class="btn btn-secondary btn-sm" id="btn-open-exports-dir">Open Exports Folder</button>
+            </div>
+          </div>
+
+          <div class="exports-section" id="active-exports-section">
+            <h3>Active &amp; Session Jobs</h3>
+            <div id="active-exports-list" class="exports-list"></div>
+          </div>
+
+          <div class="exports-section">
+            <h3>Recent Exports</h3>
+            <div id="recent-exports-list" class="exports-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Live Floating Export Toast / Mini-bar -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-dialog" class="modal-dialog" role="dialog" aria-modal="true"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

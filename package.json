@@ -1,0 +1,13 @@
+{
+  "name": "vod-helper",
+  "version": "1.0.0",
+  "description": "Fast personal VOD browser, organizer, and FFmpeg clip exporter",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "build:exe": "powershell -NoProfile -ExecutionPolicy Bypass -File launcher/build.ps1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

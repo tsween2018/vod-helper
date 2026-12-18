@@ -1,0 +1,19 @@
+# Local user data, thumbnails, waveforms, and isolated browser profile
+.vod-helper-data/
+
+# Default exported clips folder
+exports/
+
+# Compiled launcher executable & generated icon (built via `npm run build:exe`)
+VODHelper.exe
+launcher/vod-helper.ico
+
+# Optional bundled portable runtime (node.exe, ffmpeg.exe, ffprobe.exe)
+runtime/
+dist/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
