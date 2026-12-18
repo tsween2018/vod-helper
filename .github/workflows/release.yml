@@ -25,13 +25,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Compile VODHelper.exe from source
-        shell: pwsh
+        shell: powershell
         run: |
           & .\launcher\build.ps1
 
       - name: Download official Node.js portable binary (verified via SHASUMS256)
         shell: pwsh
         run: |
+          $ProgressPreference = 'SilentlyContinue'
           $ver = $env:NODE_VERSION
           $zipName = "node-v$ver-win-x64.zip"
           $baseUrl = "https://nodejs.org/dist/v$ver"
@@ -54,6 +55,7 @@ jobs:
       - name: Download official FFmpeg Essentials (ffmpeg.exe & ffprobe.exe)
         shell: pwsh
         run: |
+          $ProgressPreference = 'SilentlyContinue'
           $ffUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
           Invoke-WebRequest $ffUrl -OutFile "ffmpeg.zip"
           Expand-Archive "ffmpeg.zip" -DestinationPath _ff_tmp
@@ -83,6 +85,18 @@ jobs:
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           name: VOD Helper ${{ inputs.tag || github.ref_name }}
+          body: |
+            ### Quick Install (Windows 10/11 — No Setup Required)
+            1. Download **`VODHelper-win64-portable.zip`** below.
+            2. Right-click the zip file → **Extract All...** into a folder (for example `Documents\VODHelper`).
+            3. Open the extracted folder and double-click **`VODHelper.exe`**.
+
+            > **Note on Windows SmartScreen:** Because this is a free, unsigned open-source build, Windows Defender may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway** (or if you prefer to compile `VODHelper.exe` yourself on your own PC, clone the repo and run `setup.ps1`).
+
+            ### What's Inside
+            - Everything in this repo (`server/`, `public/`, `launcher/`)
+            - `VODHelper.exe` compiled directly from [`launcher/VODHelper.cs`](https://github.com/${{ github.repository }}/blob/main/launcher/VODHelper.cs) by this public GitHub Actions workflow
+            - Official Node.js v${{ env.NODE_VERSION }} (`node.exe`, SHA256 verified) and official FFmpeg Essentials (`ffmpeg.exe`, `ffprobe.exe`) in `runtime/`
           generate_release_notes: true
           files: |
             dist/VODHelper-win64-portable.zip
