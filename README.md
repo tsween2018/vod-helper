@@ -5,7 +5,7 @@ A fast, zero-dependency local app for browsing, organizing, renaming, and clippi
 ## Getting Started
 
 ### Option 1: Portable Release (Easiest — No Install Needed)
-1. Download **`VODHelper-win64-portable.zip`** from the **Releases** page.
+1. Download **`VODHelper-win64-portable.zip`** from the [**Releases**](https://github.com/tsween2018/vod-helper/releases) page.
 2. Unzip it anywhere and double-click **`VODHelper.exe`**.
 
 The portable zip is built publicly from this repository by [`.github/workflows/release.yml`](.github/workflows/release.yml) and bundles official `node.exe`, `ffmpeg.exe`, and `ffprobe.exe` binaries in `runtime/`.
